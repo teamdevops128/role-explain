@@ -1,0 +1,21 @@
+Check if the role is disabled
+-If the variable wag_access_sysadmin_disabled is true, the role stops immediately (end_play).
+-This allows you to turn off the role without deleting it.
+
+Skip Windows systems
+-If the target machine belongs to the Windows OS family, the role exits (end_play).
+-This ensures it only runs on Linux/Unix-like systems.
+
+Include OS-specific tasks
+The role dynamically looks for an OS-specific task file in this order:
+-A file matching the distribution name (e.g., ubuntu.yml, redhat.yml).
+-A file matching the OS family name (e.g., debian.yml, redhat.yml).
+-If neither exists, it falls back to default.yml.
+
+Default task (default.yml)
+
+For Linux systems without a specific OS task file, it applies default.yml.
+In this file:
+It configures sudo access for the sysadmin group by deploying a template (50_wba_sysadmin.j2) into /etc/sudoers.d/50_wba_sysadmin.
+The file is owned by root:root, permissions 0440.
+It validates the syntax with visudo -cf %s to avoid breaking sudoers.
